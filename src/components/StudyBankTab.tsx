@@ -324,8 +324,9 @@ export function StudyBankTab({
               const qPlayKey = `${item.id}-q`;
               const aPlayKey = `${item.id}-a`;
               const qaPlayKey = `${item.id}-qa`;
-              const qDlKey = `${item.id}-q-dl`;
               const aDlKey = `${item.id}-a-dl`;
+              const questionFilename = item.questionAudioUrl.replace(/^\/audio\//, '');
+              const answerFilename = item.answerAudioUrl.replace(/^\/audio\//, '');
 
               const showPinyin = isPinyinVisible(item.id);
               const showArabic = isArabicVisible(item.id);
@@ -567,28 +568,16 @@ export function StudyBankTab({
                       <span>س</span>
                     </button>
 
-                    {/* Download Question (⬇) */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onDownloadAudio(
-                          qDlKey,
-                          questionAudioZh,
-                          `${item.lesson === 'bazz2' ? 'BAZZ2' : 'BAZZ'}_Q${String(item.number).padStart(2, '0')}_${questionAudioZh}`,
-                          item.questionAudioUrl
-                        )
-                      }
-                      disabled={downloadingKey === qDlKey}
-                      title="تحميل صوت السؤال (WAV)"
+                    {/* Download Question (⬇) — Direct static WAV link */}
+                    <a
+                      href={item.questionAudioUrl}
+                      download={questionFilename}
+                      title={`تحميل صوت السؤال (${questionFilename})`}
                       aria-label="تحميل صوت السؤال"
-                      className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors shrink-0"
+                      className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors shrink-0 inline-flex items-center justify-center"
                     >
-                      {downloadingKey === qDlKey ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Download className="w-3.5 h-3.5" />
-                      )}
-                    </button>
+                      <Download className="w-3.5 h-3.5" />
+                    </a>
 
                     {/* Play Answer (▶ ج) */}
                     <button
@@ -617,28 +606,39 @@ export function StudyBankTab({
                       <span>ج</span>
                     </button>
 
-                    {/* Download Answer (⬇) */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onDownloadAudio(
-                          aDlKey,
-                          answerAudioZh,
-                          `${item.lesson === 'bazz2' ? 'BAZZ2' : 'BAZZ'}_A${String(item.number).padStart(2, '0')}_${answerZh}`,
-                          answerStaticUrl
-                        )
-                      }
-                      disabled={downloadingKey === aDlKey}
-                      title="تحميل صوت الإجابة (WAV)"
-                      aria-label="تحميل صوت الإجابة"
-                      className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors shrink-0"
-                    >
-                      {downloadingKey === aDlKey ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
+                    {/* Download Answer (⬇) — Direct static WAV link (or dynamic for custom-edited answer) */}
+                    {answerStaticUrl ? (
+                      <a
+                        href={answerStaticUrl}
+                        download={answerFilename}
+                        title={`تحميل صوت الإجابة (${answerFilename})`}
+                        aria-label="تحميل صوت الإجابة"
+                        className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors shrink-0 inline-flex items-center justify-center"
+                      >
                         <Download className="w-3.5 h-3.5" />
-                      )}
-                    </button>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onDownloadAudio(
+                            aDlKey,
+                            answerAudioZh,
+                            `${item.lesson === 'bazz2' ? 'BAZZ2' : 'BAZZ'}_A${String(item.number).padStart(2, '0')}_${answerZh}`
+                          )
+                        }
+                        disabled={downloadingKey === aDlKey}
+                        title="تحميل صوت الإجابة المعدّلة (WAV)"
+                        aria-label="تحميل صوت الإجابة"
+                        className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors shrink-0"
+                      >
+                        {downloadingKey === aDlKey ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Download className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    )}
 
                     {/* Play Full Q&A (🔊 الكل) */}
                     <button
@@ -691,7 +691,7 @@ export function StudyBankTab({
             {filteredPassages.map((passage) => {
               const isBookmarked = bookmarks.has(passage.id);
               const fullPlayKey = `${passage.id}-full`;
-              const fullDlKey = `${passage.id}-full-dl`;
+              const passageFilename = passage.audioUrl.replace(/^\/audio\//, '');
               const showPinyin = isPinyinVisible(passage.id);
               const showArabic = isArabicVisible(passage.id);
 
@@ -731,27 +731,15 @@ export function StudyBankTab({
                         {playingKey === fullPlayKey ? 'إيقاف' : 'استماع للفقرة'}
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onDownloadAudio(
-                            fullDlKey,
-                            passage.textZh,
-                            `BAZZ_Reading_${passage.titleZh}`,
-                            passage.audioUrl
-                          )
-                        }
-                        disabled={downloadingKey === fullDlKey}
-                        title="تحميل صوت الفقرة (WAV)"
+                      <a
+                        href={passage.audioUrl}
+                        download={passageFilename}
+                        title={`تحميل صوت الفقرة (${passageFilename})`}
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 rounded-lg transition-colors whitespace-nowrap shrink-0"
                       >
-                        {downloadingKey === fullDlKey ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <Download className="w-3.5 h-3.5" />
-                        )}
+                        <Download className="w-3.5 h-3.5" />
                         تحميل
-                      </button>
+                      </a>
 
                       <button
                         type="button"
